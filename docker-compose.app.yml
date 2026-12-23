@@ -1,0 +1,43 @@
+services:
+  gb-server:
+    build:
+      context: .
+      dockerfile: gb-server/Dockerfile
+    container_name: gb-server
+    restart: unless-stopped
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: ${DB_PASS:-123456}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      GB_SIP_SERVER_ID: ${GB_SIP_SERVER_ID:-34020000002000000001}
+      GB_SIP_DOMAIN: ${GB_SIP_DOMAIN:-3402000000}
+      GB_SIP_PUBLIC_IP: ${PUBLIC_IP:-127.0.0.1}
+      GB_SIP_PASSWORD: ${GB_SIP_PASSWORD:-admin123}
+      GB_SIP_AUTH_ALGO: ${GB_SIP_AUTH_ALGO:-MD5}
+    ports:
+      - "18080:18080"
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+    networks:
+      - gb-net
+
+  gb-web:
+    build:
+      context: ./gb-web
+      dockerfile: Dockerfile
+    container_name: gb-web
+    restart: unless-stopped
+    depends_on:
+      - gb-server
+    ports:
+      - "80:80"
+    networks:
+      - gb-net
+
+networks:
+  gb-net:
+    name: gb28181-net
+    external: true

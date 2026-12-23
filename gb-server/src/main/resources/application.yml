@@ -1,0 +1,59 @@
+server:
+  port: 18080
+
+spring:
+  application:
+    name: gb28181-platform
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:192.168.110.146}:${DB_PORT:3306}/gb28181_platform?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USER:root}
+    password: ${DB_PASS:}
+  data:
+    redis:
+      host: ${REDIS_HOST:192.168.110.146}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASS:}
+      database: 10
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: assign_id
+
+# GB/T 28181 (2016/2022) SIP 服务配置
+gb:
+  sip:
+    server-id: ${GB_SIP_SERVER_ID:34020000002000000001}
+    domain: ${GB_SIP_DOMAIN:3402000000}
+    listen-ip: 0.0.0.0
+    public-ip: ${GB_SIP_PUBLIC_IP:192.168.110.199}
+    port: ${GB_SIP_PORT:5060}
+    # 是否开启设备 SIP 注册鉴权: true=开启Digest鉴权 / false=免鉴权直接放行
+    register-auth-enabled: ${GB_SIP_REGISTER_AUTH:false}
+    password: ${GB_SIP_PASSWORD:}
+    # 默认注册摘要算法: MD5 (GB2016) / SM3 (GB2022)，可在设备表按单设备覆盖
+    default-auth-algorithm: ${GB_SIP_AUTH_ALGO:MD5}
+    keepalive-timeout-seconds: 180
+    nonce-expire-seconds: 60
+  media:
+    rtp-app: rtp
+    play-token-secret: ${GB_PLAY_SECRET:}
+    play-token-expire-seconds: 3600
+    enable-play-auth: false
+    stream-wait-timeout-ms: 15000
+  auth:
+    enabled: ${GB_AUTH_ENABLED:false}
+    secret: ${GB_AUTH_SECRET:}
+    token-expire-hours: 24
+  license:
+    # 厂商侧使用 gb-license-tool keygen 生成后烧录的 SM2 验签公钥（严禁由 Web 前端传入）
+    public-key: ${GB_LICENSE_PUBLIC_KEY:}
+    enforce: ${GB_LICENSE_ENFORCE:true}
+
+logging:
+  level:
+    com.gb28181: INFO
+    gov.nist: ERROR

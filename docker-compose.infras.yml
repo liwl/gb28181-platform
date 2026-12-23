@@ -1,0 +1,60 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: gb-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-123456}
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./sql/init_mysql.sql:/docker-entrypoint-initdb.d/init_mysql.sql:ro
+      - gb_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASS:-123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - gb-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: gb-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - gb-net
+
+  zlmediakit:
+    image: zlmediakit/zlmediakit:master
+    container_name: gb-zlm
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "1935:1935"
+      - "554:554"
+      - "10000:10000"
+      - "10000:10000/udp"
+      - "30000-30500:30000-30500"
+      - "30000-30500:30000-30500/udp"
+      - "8000:8000/udp"
+    volumes:
+      - ./docker/zlm-config.ini:/opt/media/conf/config.ini
+    networks:
+      - gb-net
+
+volumes:
+  gb_mysql_data:
+
+networks:
+  gb-net:
+    name: gb28181-net
+    driver: bridge

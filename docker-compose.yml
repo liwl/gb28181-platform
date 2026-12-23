@@ -1,0 +1,90 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: gb-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-123456}
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./sql/init_mysql.sql:/docker-entrypoint-initdb.d/init_mysql.sql:ro
+      - gb_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASS:-123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: gb-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  zlmediakit:
+    image: zlmediakit/zlmediakit:master
+    container_name: gb-zlm
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+      - "1935:1935"
+      - "554:554"
+      - "10000:10000"
+      - "10000:10000/udp"
+      - "30000-30500:30000-30500"
+      - "30000-30500:30000-30500/udp"
+      - "8000:8000/udp"
+    volumes:
+      - ./docker/zlm-config.ini:/opt/media/conf/config.ini:ro
+
+  gb-server:
+    build:
+      context: .
+      dockerfile: gb-server/Dockerfile
+    container_name: gb-server
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      zlmediakit:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: ${DB_PASS:-123456}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      GB_SIP_SERVER_ID: ${GB_SIP_SERVER_ID:-34020000002000000001}
+      GB_SIP_DOMAIN: ${GB_SIP_DOMAIN:-3402000000}
+      GB_SIP_PUBLIC_IP: ${PUBLIC_IP:-127.0.0.1}
+      GB_SIP_PASSWORD: ${GB_SIP_PASSWORD:-admin123}
+      GB_SIP_AUTH_ALGO: ${GB_SIP_AUTH_ALGO:-MD5}
+    ports:
+      - "18080:18080"
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+
+  gb-web:
+    build:
+      context: ./gb-web
+      dockerfile: Dockerfile
+    container_name: gb-web
+    restart: unless-stopped
+    depends_on:
+      - gb-server
+    ports:
+      - "80:80"
+
+volumes:
+  gb_mysql_data:

@@ -1,0 +1,30 @@
+# ========== Maven / Java ==========
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# ========== Node.js / Vue / Vite ==========
+node_modules/
+dist/
+.vite/
+*.local
+
+# ========== IDE ==========
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# ========== OS ==========
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========== Environment / secrets ==========
+.env
+.env.*
+!.env.example

@@ -1,0 +1,102 @@
+:root {
+  --gb-bg-base: #070d19;
+  --gb-bg-panel: #0f172a;
+  --gb-bg-card: #131f35;
+  --gb-border: #1d2d48;
+  --gb-accent: #38bdf8;
+  --gb-text-primary: #e2e8f0;
+  --gb-text-muted: #94a3b8;
+
+  /* 统一精调 Element Plus 暗黑主题色，贴合安防指挥大屏质感 */
+  --el-bg-color: #0f172a;
+  --el-bg-color-overlay: #131f35;
+  --el-fill-color-blank: #0f172a;
+  --el-fill-color-light: #16233b;
+  --el-border-color: #1f314e;
+  --el-border-color-light: #1a2942;
+  --el-border-color-lighter: #18263d;
+  --el-color-primary: #0ea5e9;
+  --el-color-primary-light-3: #38bdf8;
+  --el-color-primary-dark-2: #0284c7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--gb-bg-base);
+  color: var(--gb-text-primary);
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.gb-page-card {
+  background: linear-gradient(180deg, #101a2e 0%, #0d1526 100%);
+  border: 1px solid var(--gb-border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.gb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gb-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 表格细节优化 */
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: #132038;
+  --el-table-row-hover-bg-color: rgba(56, 189, 248, 0.08);
+  --el-table-border-color: #1c2c47;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.el-dialog,
+.el-drawer {
+  background: #101a2e !important;
+  border: 1px solid #1f3252;
+  border-radius: 10px;
+}
+
+.el-descriptions__label {
+  background: #132038 !important;
+  color: #94a3b8 !important;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #273a59;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3b557e;
+}
